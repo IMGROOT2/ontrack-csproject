@@ -7,7 +7,7 @@
         Sign in
       </h1>
       <p class="mt-2 text-gray-600">
-        Sign in with Google to see your homework and tests.
+        Sign into Google to see your homework and tests.
       </p>
 
       <button
@@ -49,6 +49,7 @@ async function handleSignIn() {
     await signInWithGoogle()
     await router.replace({ name: session.profile ? 'Home' : 'Setup' })
   } catch (err) {
+    console.error('Sign-in failed:', err)
     if (!isCancelled(err)) error.value = describeError(err)
   } finally {
     signingIn.value = false

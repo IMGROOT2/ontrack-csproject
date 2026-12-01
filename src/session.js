@@ -97,12 +97,15 @@ const MESSAGES = {
   'auth/unauthorized-domain': "Sign-in isn't set up for this website yet. Add this domain to Firebase's authorized domains.",
   'auth/operation-not-allowed': "Google sign-in isn't turned on in Firebase yet.",
   'auth/user-disabled': 'This account has been turned off.',
+  'auth/web-storage-unsupported': 'Your browser is blocking the cookies Google sign-in needs. Try a normal (not private) window, or allow third-party cookies for this site.',
+  'auth/too-many-requests': 'Too many sign-in attempts. Wait a minute and try again.',
   'permission-denied': "OnTrack doesn't have permission to save that. Check the Firestore rules.",
   unavailable: "Couldn't reach the server. Check your internet connection and try again.",
 }
 
 export function describeError(err) {
-  return MESSAGES[err?.code] || 'Something went wrong. Please try again.'
+  // Show the error code for anything unexpected, so the cause can be looked up
+  return MESSAGES[err?.code] || `Something went wrong (${err?.code || err?.message || 'unknown error'}). Please try again.`
 }
 
 // Closing the Google window isn't an error worth showing
