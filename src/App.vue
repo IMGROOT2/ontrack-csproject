@@ -1,7 +1,7 @@
 <template>
   <p
     v-if="!ready"
-    class="p-4 text-gray-600"
+    class="p-4 text-muted"
     role="status"
   >
     Loading...

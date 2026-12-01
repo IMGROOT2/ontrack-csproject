@@ -1,20 +1,12 @@
 <template>
-  <div class="min-h-screen bg-white">
-    <AppHeader>
-      <button
-        type="button"
-        :class="BUTTON"
-        @click="handleSignOut"
-      >
-        Sign out
-      </button>
-    </AppHeader>
+  <div class="min-h-screen">
+    <AppHeader show-sign-out />
 
     <main class="mx-auto max-w-3xl px-4 py-6">
       <h1 class="text-xl font-bold">
         Set up your profile
       </h1>
-      <p class="mt-1 text-gray-600">
+      <p class="mt-1 text-muted">
         Signed in as {{ session.user?.email }}
       </p>
 
@@ -42,7 +34,7 @@
             <p
               v-if="errors.displayName"
               id="name-error"
-              class="mt-1 text-sm text-red-600"
+              class="mt-1 text-sm text-danger"
             >
               {{ errors.displayName }}
             </p>
@@ -79,7 +71,7 @@
             <p
               v-if="errors.grade"
               id="grade-error"
-              class="mt-1 text-sm text-red-600"
+              class="mt-1 text-sm text-danger"
             >
               {{ errors.grade }}
             </p>
@@ -105,7 +97,7 @@
             <p
               v-if="errors.school"
               id="school-error"
-              class="mt-1 text-sm text-red-600"
+              class="mt-1 text-sm text-danger"
             >
               {{ errors.school }}
             </p>
@@ -115,7 +107,7 @@
         <p
           v-if="error"
           role="alert"
-          class="text-red-600"
+          class="text-danger"
         >
           {{ error }}
         </p>
@@ -136,8 +128,8 @@
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import AppHeader from '../components/AppHeader.vue'
-import { GRADES, describeError, saveProfile, session, signOutUser } from '../session'
-import { BUTTON, INPUT, MAIN_BUTTON } from '../styles'
+import { GRADES, describeError, saveProfile, session } from '../session'
+import { INPUT, MAIN_BUTTON } from '../styles'
 
 const router = useRouter()
 const saving = ref(false)
@@ -153,7 +145,7 @@ const form = reactive({
 
 function fieldClass(hasError) {
   // Fixed height so the grade dropdown lines up with the text boxes
-  return ['block h-10.5 w-full bg-white', INPUT, hasError ? 'border-red-600' : 'border-black']
+  return ['block h-10.5 w-full', INPUT, hasError ? 'border-danger' : 'border-line']
 }
 
 function validate() {
@@ -184,8 +176,4 @@ async function handleSubmit() {
   }
 }
 
-async function handleSignOut() {
-  await signOutUser()
-  await router.replace({ name: 'Login' })
-}
 </script>

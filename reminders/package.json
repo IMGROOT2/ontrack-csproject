@@ -1,0 +1,11 @@
+{
+  "name": "ontrack-reminders",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node send-reminders.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

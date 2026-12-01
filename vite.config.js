@@ -26,7 +26,7 @@ export default defineConfig({
       output: {
         // Firebase gets its own file, so browsers keep it cached when only the app code changes
         manualChunks: {
-          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
+          firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/messaging'],
         },
       },
     },

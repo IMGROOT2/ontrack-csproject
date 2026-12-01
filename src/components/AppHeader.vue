@@ -1,10 +1,65 @@
 <template>
-  <header class="border-b border-black">
+  <header class="border-b border-line">
     <div class="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
-      <span class="text-xl font-bold sm:text-2xl">OnTrack</span>
+      <RouterLink
+        to="/"
+        class="text-xl font-bold sm:text-2xl"
+      >
+        OnTrack
+      </RouterLink>
       <div class="flex gap-1.5 sm:gap-2">
-        <slot />
+        <button
+          type="button"
+          :class="BUTTON"
+          :aria-pressed="theme.dark"
+          @click="toggleTheme"
+        >
+          {{ theme.dark ? 'Light mode' : 'Dark mode' }}
+        </button>
+        <RouterLink
+          v-if="showSettings"
+          :to="{ name: 'Settings' }"
+          :class="LINK_BUTTON"
+          exact-active-class="bg-fill"
+        >
+          Settings
+        </RouterLink>
+        <button
+          v-if="showSignOut"
+          type="button"
+          :class="BUTTON"
+          :disabled="signingOut"
+          @click="handleSignOut"
+        >
+          Sign out
+        </button>
       </div>
     </div>
   </header>
 </template>
+
+<script setup>
+import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { signOutUser } from '../session'
+import { BUTTON, LINK_BUTTON } from '../styles'
+import { theme, toggleTheme } from '../theme'
+
+defineProps({
+  showSettings: { type: Boolean, default: false },
+  showSignOut: { type: Boolean, default: false },
+})
+
+const router = useRouter()
+const signingOut = ref(false)
+
+async function handleSignOut() {
+  signingOut.value = true
+  try {
+    await signOutUser()
+    await router.replace({ name: 'Login' })
+  } finally {
+    signingOut.value = false
+  }
+}
+</script>

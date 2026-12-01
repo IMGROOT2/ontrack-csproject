@@ -25,6 +25,33 @@ export function daysInMonth(year, month) {
   return new Date(year, month, 0).getDate()
 }
 
+// The Monday that starts the week the date is in (the calendar runs Mon to Sun, like the mockup)
+export function startOfWeek(date) {
+  return addDays(startOfDay(date), -weekdayIndex(date))
+}
+
+// "Nov 30 - Dec 6". Adds years when the week crosses into a new year or isn't this year.
+export function formatWeekRange(start, now) {
+  const end = addDays(start, 6)
+  const showYear = start.getFullYear() !== end.getFullYear() || start.getFullYear() !== now.getFullYear()
+  const options = { month: 'short', day: 'numeric', year: showYear ? 'numeric' : undefined }
+  return `${start.toLocaleDateString('en-US', options)} - ${end.toLocaleDateString('en-US', options)}`
+}
+
+// For <input type="date">, which uses "2026-12-03"
+export function toInputDate(date) {
+  if (!date) return ''
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${date.getFullYear()}-${month}-${day}`
+}
+
+export function fromInputDate(value) {
+  if (!value) return null
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(year, month - 1, day)
+}
+
 // "Thu, Dec 3", with the year added when it isn't this year: "Fri, Jan 8, 2027"
 export function formatDue(date, now) {
   return date.toLocaleDateString('en-US', {

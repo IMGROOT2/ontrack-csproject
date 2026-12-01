@@ -1,12 +1,12 @@
 <template>
-  <div class="min-h-screen bg-white">
+  <div class="min-h-screen">
     <AppHeader />
 
     <main class="mx-auto max-w-3xl px-4 py-10">
       <h1 class="text-xl font-bold">
         Sign in
       </h1>
-      <p class="mt-2 text-gray-600">
+      <p class="mt-2 text-muted">
         Sign into Google to see your homework and tests.
       </p>
 
@@ -23,7 +23,7 @@
       <p
         v-if="error"
         role="alert"
-        class="mt-4 text-red-600"
+        class="mt-4 text-danger"
       >
         {{ error }}
       </p>

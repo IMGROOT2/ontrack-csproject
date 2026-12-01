@@ -3,9 +3,22 @@
   <head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="manifest" href="/manifest.webmanifest">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://kit.fontawesome.com/8664419f7c.js" crossorigin="anonymous"></script>
     <meta name="description" content="OnTrack: a homework and tests tracker that sorts your work by what to do first.">
+    <script>
+      // Pick light or dark before the page draws, so it doesn't flash white (SC10).
+      // A saved choice wins; otherwise follow the device.
+      (function () {
+        var saved = null
+        try { saved = localStorage.getItem('ontrack-theme') } catch (e) {}
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark')
+        }
+      })()
+    </script>
+    <script src="https://kit.fontawesome.com/8664419f7c.js" crossorigin="anonymous"></script>
     <title>OnTrack</title>
   </head>
   <body>

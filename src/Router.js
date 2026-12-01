@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { loadSession, session } from './session'
 import HomeView from './views/HomeView.vue'
 import LoginView from './views/LoginView.vue'
+import SettingsView from './views/SettingsView.vue'
 import SetupView from './views/SetupView.vue'
 
 const routes = [
@@ -21,6 +22,12 @@ const routes = [
     name: 'Setup',
     component: SetupView,
     meta: { requiresAuth: true },
+  },
+  {
+    path: '/settings',
+    name: 'Settings',
+    component: SettingsView,
+    meta: { requiresAuth: true, requiresProfile: true },
   },
   {
     path: '/:pathMatch(.*)*',

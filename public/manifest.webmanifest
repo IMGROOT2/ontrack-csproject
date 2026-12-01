@@ -1,0 +1,14 @@
+{
+  "name": "OnTrack",
+  "short_name": "OnTrack",
+  "description": "Homework and tests, sorted by what to do first.",
+  "start_url": "/ontrack-csproject/",
+  "scope": "/ontrack-csproject/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

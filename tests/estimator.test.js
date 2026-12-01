@@ -1,6 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { estimateTime } from '../src/logic/estimator.js'
+import { estimateTime, isValidEstimate } from '../src/logic/estimator.js'
+
+test('TC08 estimate limits: 1 and 600 save, 0 and 601 are rejected', () => {
+  assert.equal(isValidEstimate(1), true)
+  assert.equal(isValidEstimate(600), true)
+  assert.equal(isValidEstimate(0), false)
+  assert.equal(isValidEstimate(601), false)
+  assert.equal(isValidEstimate(45.5), false)
+  assert.equal(isValidEstimate(Number('')), false)
+})
 
 test('base time for each type', () => {
   assert.equal(estimateTime('math hw', 'Homework'), 30)

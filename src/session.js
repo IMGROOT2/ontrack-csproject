@@ -1,15 +1,15 @@
 import { reactive } from 'vue'
 import { onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth'
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
+import { doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore'
 import { auth, db, googleProvider } from './firebase'
+import { DEFAULT_REMINDER_DAYS } from './logic/reminders.js'
+import { turnOffNotifications } from './notifications'
 
 export const GRADES = [9, 10, 11, 12]
 
-const DEFAULT_REMINDER_DAYS = {
-  Homework: [1],
-  Quiz: [3, 1],
-  Test: [3, 1],
-  Project: [3, 1],
+// Saved on the user doc so the reminder script sends at 4:00 PM in their time, not the server's
+function currentTimeZone() {
+  return Intl.DateTimeFormat().resolvedOptions().timeZone
 }
 
 // The signed-in user and their profile from users/{uid}.
@@ -47,10 +47,21 @@ export async function loadSession() {
   if (loadedUid === user.uid) return
 
   const snap = await getDoc(doc(db, 'users', user.uid))
+  const data = snap.data()
   userDocExists = snap.exists()
-  session.profile = isComplete(snap.data()) ? snap.data() : null
+  session.profile = isComplete(data) ? data : null
   session.user = user
   loadedUid = user.uid
+
+  // Keep the time zone current (they might have moved, or set up before it was saved)
+  if (session.profile && data.timeZone !== currentTimeZone()) {
+    session.profile.timeZone = currentTimeZone()
+    updateDoc(doc(db, 'users', user.uid), { timeZone: currentTimeZone() }).catch(() => {})
+  }
+}
+
+export function isSignedIn() {
+  return Boolean(auth.currentUser)
 }
 
 export async function signInWithGoogle() {
@@ -59,6 +70,8 @@ export async function signInWithGoogle() {
 }
 
 export async function signOutUser() {
+  // Stop this device getting their reminders. Has to happen while still signed in.
+  if (auth.currentUser) await turnOffNotifications(auth.currentUser.uid).catch(() => {})
   await signOut(auth)
   clearSession()
 }
@@ -71,6 +84,7 @@ export async function saveProfile({ displayName, grade, school }) {
     displayName,
     grade,
     school,
+    timeZone: currentTimeZone(),
   }
   const data = { ...profile }
 
@@ -82,8 +96,20 @@ export async function saveProfile({ displayName, grade, school }) {
   }
 
   await setDoc(doc(db, 'users', user.uid), data, { merge: true })
+  const firstSave = !userDocExists
   userDocExists = true
-  session.profile = profile
+  session.profile = {
+    ...session.profile,
+    ...profile,
+    ...(firstSave && { remindersOn: true, reminderDays: DEFAULT_REMINDER_DAYS }),
+  }
+}
+
+// Reminder Settings screen (SC7)
+export async function saveReminderSettings({ remindersOn, reminderDays }) {
+  const changes = { remindersOn, reminderDays, timeZone: currentTimeZone() }
+  await updateDoc(doc(db, 'users', auth.currentUser.uid), changes)
+  Object.assign(session.profile, changes)
 }
 
 // If the user signs out in another tab, clear this tab's session too
@@ -101,6 +127,8 @@ const MESSAGES = {
   'auth/too-many-requests': 'Too many sign-in attempts. Wait a minute and try again.',
   'permission-denied': "OnTrack doesn't have permission to save that. Check the Firestore rules.",
   unavailable: "Couldn't reach the server. Check your internet connection and try again.",
+  'messaging/permission-blocked': 'Notifications are blocked for this site. Allow them in your browser settings, then try again.',
+  'messaging/unsupported-browser': "This browser can't show notifications.",
 }
 
 export function describeError(err) {

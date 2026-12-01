@@ -22,3 +22,10 @@ export function estimateTime(text, type) {
 
   return Math.min(minutes, MAX_MINUTES)
 }
+
+// The check in SET_ESTIMATE: whole minutes from 1 to 600 (SC4, TC08)
+export function isValidEstimate(value) {
+  return Number.isInteger(value) && value >= 1 && value <= MAX_MINUTES
+}
+
+export const ESTIMATE_ERROR = 'Enter a time from 1 to 600 minutes'
