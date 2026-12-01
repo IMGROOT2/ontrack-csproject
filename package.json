@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "lint": "npx eslint src/**/*.vue src/**/*.js"
+    "lint": "npx eslint src/**/*.vue src/**/*.js",
+    "test": "node --test"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.0.0",

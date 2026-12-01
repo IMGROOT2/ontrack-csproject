@@ -29,6 +29,8 @@ jobs:
           cache: npm
       - uses: actions/configure-pages@v6
       - run: npm ci
+      # Don't deploy if the parser, estimator or priority tests fail
+      - run: npm test
       - run: npm run build
       # Pages serves 404.html for any unknown path, so a copy of index.html
       # lets Vue Router load /login and /setup when the page is reloaded
