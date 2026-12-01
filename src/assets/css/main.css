@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/* Plain Arial, like the mockups */
+@theme {
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+/* @font-face {
+  font-family: 'Poppins';
+  src: url('../fonts/Poppins.ttf') format('truetype');
+  font-weight: 400;
+} */
+
+/* In a layer so Tailwind classes like disabled:cursor-not-allowed can override it */
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+::-webkit-scrollbar-corner {
+  background: #f1f1f1;
+}
+::-webkit-scrollbar-button {
+  background: #f1f1f1;
+}
