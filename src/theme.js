@@ -1,7 +1,11 @@
 import { reactive } from 'vue'
 
-// Light or dark mode (SC10). index.html picks the starting theme before the page draws.
 const KEY = 'ontrack-theme'
+
+// Dark mode: a saved choice wins, otherwise it follows the device (SC10). index.html sets the starting theme.
+export const theme = reactive({
+  dark: document.documentElement.classList.contains('dark'),
+})
 
 function savedTheme() {
   try {
@@ -10,10 +14,6 @@ function savedTheme() {
     return null
   }
 }
-
-export const theme = reactive({
-  dark: document.documentElement.classList.contains('dark'),
-})
 
 function apply(dark) {
   theme.dark = dark
@@ -25,11 +25,10 @@ export function toggleTheme() {
   try {
     localStorage.setItem(KEY, theme.dark ? 'dark' : 'light')
   } catch {
-    // Private windows can block storage; the toggle still works until reload
+    // private windows can block storage; the toggle still works until reload
   }
 }
 
-// Until they pick one, follow the device when it switches between light and dark
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
   if (!savedTheme()) apply(event.matches)
 })

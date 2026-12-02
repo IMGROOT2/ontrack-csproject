@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_REMINDER_DAYS, calendarDateIn, reminderMessage, remindersDue, zonedDate } from '../src/logic/reminders.js'
 
+// Reminder tests: 4:00 PM sends in the student's time zone, with no repeats or late sends (TC11)
+
 const NY = 'America/New_York'
 const HOUR = 60 * 60 * 1000
 

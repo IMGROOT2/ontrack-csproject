@@ -1,6 +1,6 @@
 <template>
   <li class="rounded-sm border border-card p-3">
-    <!-- Edit (SC9) -->
+    <!-- Edit form: change the text, subject, type, due date or time of a task (SC9) -->
     <form
       v-if="mode === 'edit'"
       class="grid gap-3 sm:grid-cols-2"
@@ -100,6 +100,7 @@
       v-else
       class="flex flex-col gap-3 sm:flex-row sm:items-center"
     >
+      <!-- Task row: priority dot, title and due date (SC5, SC6) -->
       <div class="flex min-w-0 flex-1 items-start gap-3 sm:items-center">
         <span
           class="size-6 shrink-0 rounded-full"
@@ -121,6 +122,7 @@
         </div>
       </div>
 
+      <!-- Delete check: asks before deleting so a task isn't lost by a misclick -->
       <div
         v-if="mode === 'confirm-delete'"
         class="flex items-center gap-1.5"
@@ -149,7 +151,7 @@
         v-else
         class="flex items-center gap-1.5"
       >
-        <!-- Click the estimate to change it (SC4) -->
+        <!-- Actions: click the estimate to change it, then Done, Edit and Delete (SC4, SC9) -->
         <form
           v-if="editingEstimate"
           class="flex-1 sm:mr-2 sm:flex-none"
@@ -232,8 +234,8 @@ import { describeError, session } from '../session'
 import { BUTTON, DOT_COLORS, INPUT, MAIN_BUTTON, PRIORITY_LABELS, SELECT } from '../styles'
 import { completeTask, deleteTask, editTask, setEstimate } from '../tasks'
 
+// Task item: one task from the priority queue, with its score and color already added
 const props = defineProps({
-  // A task from the priority queue, with score and color added
   task: { type: Object, required: true },
 })
 
@@ -248,9 +250,12 @@ const title = computed(() => taskTitle(props.task))
 const due = computed(() => (props.task.dueDate ? formatDue(props.task.dueDate, new Date()) : 'No due date'))
 const subjectOptions = computed(() => [...new Set([...SUBJECT_LIST, 'Other', props.task.subject])])
 
-// Runs a Firestore change and shows any error under the task.
-// The list updates by itself through watchTasks once it's saved.
+// Saving changes: runs a Firestore change and shows any error under the task. watchTasks updates the list after.
 async function save(change) {
+  if (!session.user) {
+    error.value = describeError({ code: 'auth/not-signed-in' })
+    return false
+  }
   busy.value = true
   error.value = ''
   try {
@@ -267,7 +272,7 @@ async function save(change) {
 const markDone = () => save((uid) => completeTask(uid, props.task.id))
 const remove = () => save((uid) => deleteTask(uid, props.task.id))
 
-// Time estimate
+// Time estimate: click to type a new number of minutes (SET_ESTIMATE, SC4)
 const editingEstimate = ref(false)
 const estimateDraft = ref('')
 const estimateInput = ref(null)
@@ -285,7 +290,6 @@ function cancelEstimate() {
   editingEstimate.value = false
 }
 
-// SET_ESTIMATE: save 1 to 600, otherwise show the message and keep editing
 function saveEstimate() {
   if (!editingEstimate.value) return
   const minutes = Number(estimateDraft.value)
@@ -294,14 +298,14 @@ function saveEstimate() {
     return
   }
   if (!isValidEstimate(minutes)) {
-    error.value = ESTIMATE_ERROR
+    error.value = ESTIMATE_ERROR // keep the box open so they can fix it
     return
   }
   editingEstimate.value = false
   save((uid) => setEstimate(uid, props.task.id, minutes))
 }
 
-// Edit
+// Editing: copies the task into a draft, checks it, then saves it (SC9)
 const draft = reactive({ text: '', subject: '', type: '', due: '', estimate: '' })
 const errors = ref({})
 

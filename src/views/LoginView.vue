@@ -3,6 +3,7 @@
     <AppHeader />
 
     <main class="mx-auto max-w-3xl px-4 py-10">
+      <!-- Sign in: one Google button, with a message under it if sign-in fails (SC1) -->
       <h1 class="text-xl font-bold">
         Sign in
       </h1>
@@ -38,9 +39,10 @@ import AppHeader from '../components/AppHeader.vue'
 import { describeError, isCancelled, session, signInWithGoogle } from '../session'
 import { MAIN_BUTTON } from '../styles'
 
+// Signing in: opens Google, then goes to setup or home. Closing the Google window isn't shown as an error.
 const router = useRouter()
 const signingIn = ref(false)
-const error = ref(session.loadFailed ? "Couldn't load your account. Check your connection and sign in again." : '')
+const error = ref(session.loadFailed ? "Couldn't load your account. Check your connection and sign in again." : '') // set by the route guard
 
 async function handleSignIn() {
   error.value = ''

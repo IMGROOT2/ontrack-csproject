@@ -6,7 +6,7 @@
     />
 
     <main class="mx-auto max-w-3xl px-4 py-5">
-      <!-- Type a task and press Add or Enter (SC2) -->
+      <!-- Add box: type a task and press Add or Enter (SC2) -->
       <form
         class="flex gap-2 sm:gap-3"
         novalidate
@@ -45,7 +45,7 @@
         {{ addError }}
       </p>
 
-      <!-- Switch views (SC8) -->
+      <!-- View tabs: Priority, Week and Filter (SC5, SC8) -->
       <div
         class="mt-5 flex gap-8 sm:gap-10"
         role="tablist"
@@ -87,7 +87,7 @@
       </template>
 
       <template v-else>
-        <!-- Pick a subject or task type (SC8) -->
+        <!-- Filters: pick a subject or task type (SC8) -->
         <div
           v-if="view === 'filter'"
           class="mt-5 flex flex-col gap-3 sm:flex-row sm:gap-4"
@@ -128,6 +128,7 @@
           </label>
         </div>
 
+        <!-- Task list: highest priority first (SC5) -->
         <ul
           v-if="shown.length"
           class="mt-5 space-y-3"
@@ -168,6 +169,7 @@ import { describeError, isSignedIn, session } from '../session'
 import { INPUT, MAIN_BUTTON, SELECT } from '../styles'
 import { addTask, watchTasks } from '../tasks'
 
+// Home screen: the add box, the three views and the live task list
 const TABS = [
   { id: 'priority', label: 'Priority' },
   { id: 'week', label: 'Week' },
@@ -177,16 +179,16 @@ const TYPE_OPTIONS = [...new Set(Object.values(TYPES))]
 
 const route = useRoute()
 const router = useRouter()
-const firstName = computed(() => session.profile?.displayName.split(' ')[0])
+const firstName = computed(() => session.profile?.displayName?.split(' ')[0] || 'there')
 
-// The view is in the URL (?view=week), so reloading keeps it
+// Switching views: the open view is kept in the URL (?view=week) so reloading keeps it
 const view = computed(() => (TABS.some((tab) => tab.id === route.query.view) ? route.query.view : 'priority'))
 
 function showView(id) {
   router.replace({ query: id === 'priority' ? {} : { view: id } })
 }
 
-// Tasks from Firestore, kept up to date by watchTasks, then sorted into the priority queue
+// Live tasks: watchTasks keeps the list in sync with Firestore, then it's sorted into the priority queue (SC5, SC9)
 const tasks = ref([])
 const loaded = ref(false)
 const listError = ref('')
@@ -196,7 +198,8 @@ const queue = computed(() => updateQueue(tasks.value, now.value))
 let stopWatching = null
 
 onMounted(() => {
-  const uid = session.user.uid
+  const uid = session.user?.uid
+  if (!uid) return
   stopWatching = watchTasks(
     uid,
     (list) => {
@@ -206,8 +209,7 @@ onMounted(() => {
       listError.value = ''
     },
     (err) => {
-      // Signing out cuts off access, which isn't worth showing
-      if (!isSignedIn()) return
+      if (!isSignedIn()) return // signing out cuts off access, which isn't worth showing
       listError.value = describeError(err)
       loaded.value = true
     },
@@ -217,7 +219,7 @@ onMounted(() => {
 
 onUnmounted(() => stopWatching?.())
 
-// Filter view: only the matching tasks show (SC8)
+// Filter view: only tasks matching both menus show (SC8)
 const filterSubject = ref('All')
 const filterType = ref('All')
 
@@ -234,20 +236,24 @@ const shown = computed(() => {
     && (filterType.value === 'All' || task.type === filterType.value))
 })
 
+// Adding a task: checks the box isn't empty, then saves it. It shows right away through watchTasks (SC2)
 const newTask = ref('')
 const addError = ref('')
 
-// Doesn't wait for the server: the new task shows up right away through watchTasks
 function handleAdd() {
   const text = newTask.value.trim()
   if (!text) {
     addError.value = 'Type a task first'
     return
   }
+  if (!session.user) {
+    addError.value = describeError({ code: 'auth/not-signed-in' })
+    return
+  }
   newTask.value = ''
   addTask(session.user.uid, text).catch((err) => {
     addError.value = describeError(err)
-    newTask.value = text
+    newTask.value = text // put the text back so it isn't lost
   })
 }
 </script>

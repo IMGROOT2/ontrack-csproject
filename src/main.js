@@ -4,8 +4,5 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import router from './Router'
 
-const app = createApp(App)
-
-app.use(router)
-
-app.mount('#app')
+// App start: creates the Vue app with the router and shows it in index.html
+createApp(App).use(router).mount('#app')

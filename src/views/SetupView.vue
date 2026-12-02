@@ -10,6 +10,7 @@
         Signed in as {{ session.user?.email }}
       </p>
 
+      <!-- Profile form: name, grade and high school, all required (SC1) -->
       <form
         class="mt-6 space-y-5"
         novalidate
@@ -131,12 +132,12 @@ import AppHeader from '../components/AppHeader.vue'
 import { GRADES, describeError, saveProfile, session } from '../session'
 import { INPUT, MAIN_BUTTON } from '../styles'
 
+// Profile form: starts with the name from their Google account, since most students won't change it
 const router = useRouter()
 const saving = ref(false)
 const error = ref('')
 const errors = ref({})
 
-// Start with the name from their Google account, since most students won't change it
 const form = reactive({
   displayName: session.user?.displayName || '',
   grade: null,
@@ -144,10 +145,10 @@ const form = reactive({
 })
 
 function fieldClass(hasError) {
-  // Fixed height so the grade dropdown lines up with the text boxes
   return ['block h-10.5 w-full', INPUT, hasError ? 'border-danger' : 'border-line']
 }
 
+// Validation: every field is required and the grade must be 9 to 12
 function validate() {
   const found = {}
   if (!form.displayName.trim()) found.displayName = 'Enter your name.'
@@ -156,6 +157,7 @@ function validate() {
   return found
 }
 
+// Saving: saves the profile, then goes to the home screen
 async function handleSubmit() {
   error.value = ''
   errors.value = validate()
@@ -175,5 +177,4 @@ async function handleSubmit() {
     saving.value = false
   }
 }
-
 </script>

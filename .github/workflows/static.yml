@@ -29,11 +29,10 @@ jobs:
           cache: npm
       - uses: actions/configure-pages@v6
       - run: npm ci
-      # Don't deploy if the parser, estimator or priority tests fail
+      # Don't deploy if any test fails
       - run: npm test
       - run: npm run build
-      # Pages serves 404.html for any unknown path, so a copy of index.html
-      # lets Vue Router load /login and /setup when the page is reloaded
+      # Pages serves 404.html for unknown paths, so this lets Vue Router load /login or /settings on reload
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v5
         with:

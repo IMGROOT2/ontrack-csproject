@@ -1,6 +1,6 @@
 <template>
   <section>
-    <!-- Arrows change the week (SC8) -->
+    <!-- Week picker: arrows move a week at a time (SC8) -->
     <div class="flex items-center gap-2">
       <button
         type="button"
@@ -31,7 +31,7 @@
       </button>
     </div>
 
-    <!-- Seven columns on a computer, like the mockup -->
+    <!-- Week grid: seven columns on a computer, like the mockup -->
     <div class="mt-4 hidden overflow-hidden rounded-sm border border-line sm:grid sm:grid-cols-7">
       <div
         v-for="(day, i) in days"
@@ -63,7 +63,7 @@
       </div>
     </div>
 
-    <!-- On a phone, one day per row -->
+    <!-- Week list: one day per row on a phone -->
     <ul class="mt-4 divide-y divide-card overflow-hidden rounded-sm border border-line sm:hidden">
       <li
         v-for="day in days"
@@ -116,8 +116,8 @@ import { addDays, daysBetween, formatWeekRange, startOfWeek, toInputDate } from 
 import { taskTitle } from '../logic/format.js'
 import { BUTTON, DOT_COLORS, PRIORITY_LABELS } from '../styles'
 
+// Week view: the priority queue, so tasks on each day are already sorted most urgent first (SC8)
 const props = defineProps({
-  // The priority queue, so tasks in a day are already sorted most urgent first
   queue: { type: Array, required: true },
 })
 
@@ -130,7 +130,7 @@ function moveWeek(direction) {
 const isThisWeek = computed(() => daysBetween(startOfWeek(new Date()), weekStart.value) === 0)
 const label = computed(() => formatWeekRange(weekStart.value, new Date()))
 
-// Each task shows on the day it's due (SC8)
+// Days of the week: each task shows on the day it's due
 const days = computed(() => {
   const today = new Date()
   return Array.from({ length: 7 }, (_, i) => {

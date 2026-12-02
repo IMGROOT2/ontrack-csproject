@@ -2,17 +2,15 @@ import { deleteToken, getMessaging, getToken, isSupported, onMessage } from 'fir
 import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { app, db } from './firebase'
 
-// Push notifications on this device for reminders (SC7). FCM gives each browser a token,
-// which is saved as a DEVICE_TOKEN (users/{uid}/tokens/{token}) so the reminder script
-// knows where to send.
 const BASE = import.meta.env.BASE_URL
 const tokenKey = (uid) => `ontrack-fcm-token:${uid}`
 
+// Device tokens: FCM gives each browser a token, saved as a DEVICE_TOKEN so the reminder script knows where to send (SC7)
 function savedToken(uid) {
   try {
     return localStorage.getItem(tokenKey(uid))
   } catch {
-    return null
+    return null // private windows can block storage
   }
 }
 
@@ -21,7 +19,7 @@ function rememberToken(uid, token) {
     if (token) localStorage.setItem(tokenKey(uid), token)
     else localStorage.removeItem(tokenKey(uid))
   } catch {
-    // Private windows can block storage
+    // private windows can block storage
   }
 }
 
@@ -39,7 +37,7 @@ async function currentToken() {
   return getToken(getMessaging(app), { serviceWorkerRegistration: registration })
 }
 
-// 'unsupported', 'blocked', 'on' or 'off'
+// Turning notifications on and off for this device: status is 'unsupported', 'blocked', 'on' or 'off'
 export async function notificationStatus(uid) {
   if (!(await isSupported())) return 'unsupported'
   if (Notification.permission === 'denied') return 'blocked'
@@ -54,7 +52,6 @@ export async function turnOnNotifications(uid) {
   return 'on'
 }
 
-// Also used when signing out, so the next person on this device doesn't get your reminders
 export async function turnOffNotifications(uid) {
   const token = savedToken(uid)
   if (!token) return 'off'
@@ -64,9 +61,9 @@ export async function turnOffNotifications(uid) {
   return 'off'
 }
 
+// Keeping notifications working: FCM tokens can change, and reminders that arrive while OnTrack is open are shown here
 let showingForeground = false
 
-// Runs when the task screen opens: FCM tokens can change, so save the current one
 export async function syncNotifications(uid) {
   if ((await notificationStatus(uid)) !== 'on') return
   const old = savedToken(uid)
@@ -76,7 +73,6 @@ export async function syncNotifications(uid) {
 
   if (!showingForeground) {
     showingForeground = true
-    // While OnTrack is open in front, FCM hands reminders to the page instead of showing them
     onMessage(getMessaging(app), async ({ notification }) => {
       const registration = await navigator.serviceWorker.ready
       registration.showNotification(notification?.title || 'OnTrack', {

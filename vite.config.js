@@ -5,9 +5,8 @@ import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
 import tailwindcss from '@tailwindcss/vite'
 
-// https://vite.dev/config/
+// Build setup: Vue, Tailwind and the GitHub Pages path the site is served from
 export default defineConfig({
-  // GitHub Pages serves the site at imgroot2.github.io/ontrack-csproject/
   base: '/ontrack-csproject/',
   plugins: [
     vue(),
@@ -19,18 +18,15 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url))
     },
   },
-  optimizeDeps: {
-  },
   build: {
     rollupOptions: {
       output: {
-        // Firebase gets its own file, so browsers keep it cached when only the app code changes
         manualChunks: {
           firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore', 'firebase/messaging'],
         },
       },
     },
-    // Full Firestore is ~650 kB on its own, and onSnapshot (SC9) needs the full version
+    // Firebase is split into its own cached file, and full Firestore (needed for onSnapshot) is ~650 kB
     chunkSizeWarningLimit: 800,
   },
 })

@@ -13,6 +13,7 @@
         Back to tasks
       </RouterLink>
 
+      <!-- Reminder settings: on or off, and how many days before each type of task (SC7) -->
       <h1 class="mt-3 text-xl font-bold">
         Reminder Settings
       </h1>
@@ -22,7 +23,6 @@
         novalidate
         @submit.prevent="handleSave"
       >
-        <!-- Turn reminders on or off (SC7) -->
         <div class="flex items-center gap-4">
           <span class="w-24 shrink-0">Reminders:</span>
           <button
@@ -36,7 +36,7 @@
           </button>
         </div>
 
-        <!-- How many days before each reminder (SC7) -->
+        <!-- Days before: one row per task type -->
         <div
           v-for="type in TYPE_ORDER"
           :key="type"
@@ -89,6 +89,7 @@
         </div>
       </form>
 
+      <!-- Notifications: turns push notifications on or off for this browser (SC7) -->
       <section class="mt-10 border-t border-card pt-6">
         <h2 class="text-lg font-bold">
           Notifications on this device
@@ -146,8 +147,7 @@ import { BUTTON, INPUT, MAIN_BUTTON } from '../styles'
 
 const TYPE_ORDER = ['Homework', 'Quiz', 'Test', 'Project']
 
-// Homework gets one reminder and the others two, like the mockup.
-// Start from what's saved, filling gaps with the defaults.
+// Reminder form: starts from what's saved, filling gaps with the defaults (Homework one reminder, the others two)
 function startingDays() {
   const saved = session.profile?.reminderDays || {}
   const days = {}
@@ -172,6 +172,7 @@ watch(form, () => {
   saved.value = false
 }, { deep: true })
 
+// Saving: every number must be 1 to 14, then each list is saved biggest first with no repeats, like [3, 1]
 async function handleSave() {
   error.value = ''
   const values = TYPE_ORDER.flatMap((type) => form.days[type])
@@ -182,7 +183,6 @@ async function handleSave() {
   }
   showErrors.value = false
 
-  // Biggest first and no repeats, like the defaults: [3, 1]
   const reminderDays = {}
   for (const type of TYPE_ORDER) {
     const valid = form.days[type].filter(isValidDaysBefore)
@@ -200,7 +200,7 @@ async function handleSave() {
   }
 }
 
-// Notifications on this device
+// Notifications on this device: shows the status and turns them on or off
 const STATUS_TEXT = {
   checking: 'Checking...',
   on: 'On for this device.',
@@ -214,10 +214,12 @@ const notifyError = ref('')
 const isIphoneBrowser = /iPhone|iPad|iPod/.test(navigator.userAgent) && !navigator.standalone
 
 onMounted(async () => {
+  if (!session.user) return
   notify.value = await notificationStatus(session.user.uid).catch(() => 'unsupported')
 })
 
 async function changeNotifications(change) {
+  if (!session.user) return
   notifyBusy.value = true
   notifyError.value = ''
   try {

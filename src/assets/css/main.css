@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
-/* Colors are variables so dark mode (SC10) only has to swap them in one place.
-   Use them as bg-paper, text-ink, border-line, text-muted and so on. */
+/* Colors: light mode. paper is the background, ink the text, line the borders, card the task boxes,
+   muted and faint the grey text, tint the hover and today highlight, fill the grey buttons */
 @theme {
   --font-sans: Arial, Helvetica, sans-serif;
 
-  --color-paper: #ffffff;      /* page background */
-  --color-ink: #141414;        /* text */
-  --color-line: #141414;       /* button and input borders */
-  --color-card: #a3a3a3;       /* task box borders, lighter like the mockup */
-  --color-muted: #595959;      /* secondary text */
-  --color-faint: #8c8c8c;      /* unselected tabs, placeholders */
-  --color-tint: #f2f2f2;       /* hover on white buttons, today in the calendar */
-  --color-fill: #e0e0e0;       /* grey main buttons */
+  --color-paper: #ffffff;
+  --color-ink: #141414;
+  --color-line: #141414;
+  --color-card: #a3a3a3;
+  --color-muted: #595959;
+  --color-faint: #8c8c8c;
+  --color-tint: #f2f2f2;
+  --color-fill: #e0e0e0;
   --color-fill-hover: #d0d0d0;
   --color-danger: #c62828;
 }
 
+/* Dark mode: swaps the same color names when <html> has the dark class (SC10) */
 @layer base {
   :root {
     color-scheme: light;
@@ -36,12 +37,12 @@
     --color-danger: #ef6b6b;
   }
 
+  /* Page defaults: in the base layer so Tailwind classes can override them */
   body {
     background: var(--color-paper);
     color: var(--color-ink);
   }
 
-  /* In the base layer so Tailwind classes like disabled:cursor-not-allowed can override it */
   button:not(:disabled) {
     cursor: pointer;
   }
@@ -52,6 +53,7 @@
   }
 }
 
+/* Scrollbar: thin and matched to the theme colors */
 ::-webkit-scrollbar {
   width: 8px;
 }

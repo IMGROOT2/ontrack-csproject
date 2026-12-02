@@ -2,6 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { estimateTime, isValidEstimate } from '../src/logic/estimator.js'
 
+// Estimator tests: time estimates and the 1 to 600 minute check (TC08)
+
 test('TC08 estimate limits: 1 and 600 save, 0 and 601 are rejected', () => {
   assert.equal(isValidEstimate(1), true)
   assert.equal(isValidEstimate(600), true)
