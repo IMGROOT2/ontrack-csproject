@@ -5,7 +5,7 @@ import LoginView from './views/LoginView.vue'
 import SettingsView from './views/SettingsView.vue'
 import SetupView from './views/SetupView.vue'
 
-// Routes: each screen and whether it needs a signed-in user and a finished profile
+// Routes
 const routes = [
   {
     path: '/',
@@ -41,12 +41,12 @@ const router = createRouter({
   routes,
 })
 
-// Route guard: signed out goes to login, signed in without a profile goes to setup (SC1)
+// Route guard: login if signed out, setup if there's no profile yet (SC1)
 router.beforeEach(async (to) => {
   try {
     await loadSession()
   } catch {
-    session.loadFailed = true // signed in, but the profile couldn't load (offline or Firestore down)
+    session.loadFailed = true // profile couldn't load (offline?)
     return to.name === 'Login' ? true : { name: 'Login' }
   }
   session.loadFailed = false

@@ -1,16 +1,16 @@
 name: Send reminders
 
 on:
-  # Every hour, a few minutes past so it avoids the busy top of the hour on GitHub
+  # every hour at :07
   schedule:
     - cron: "7 * * * *"
-  # Lets you run it by hand from the Actions tab
+  # run it by hand from the Actions tab
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# If a run is slow, don't start a second one that could send the same reminder twice
+# don't run twice at once
 concurrency:
   group: reminders
   cancel-in-progress: false

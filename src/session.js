@@ -7,10 +7,10 @@ import { turnOffNotifications } from './notifications'
 
 export const GRADES = [9, 10, 11, 12]
 
-// Session state: the signed-in user and their users/{uid} profile, shared by every screen (SC1)
+// Signed-in user and their profile (SC1)
 export const session = reactive({
   user: null,
-  profile: null, // stays null until the setup screen is finished
+  profile: null, // null until setup is done
   loadFailed: false,
 })
 
@@ -37,7 +37,7 @@ function requireUser() {
   return auth.currentUser
 }
 
-// Loading the session: waits for Firebase to restore the sign-in, then loads the profile once per user
+// Load the session: wait for Firebase sign-in, then load the profile once
 export async function loadSession() {
   await auth.authStateReady()
   const user = auth.currentUser
@@ -55,7 +55,7 @@ export async function loadSession() {
   session.user = user
   loadedUid = user.uid
 
-  // The reminder script sends at 4:00 PM in this time zone, so keep it current
+  // reminders go out at 4 PM in this time zone, so keep it up to date
   if (session.profile && data.timeZone !== currentTimeZone()) {
     session.profile.timeZone = currentTimeZone()
     updateDoc(doc(db, 'users', user.uid), { timeZone: currentTimeZone() }).catch(() => {})
@@ -66,14 +66,14 @@ export function isSignedIn() {
   return Boolean(auth.currentUser)
 }
 
-// Sign in and out: Google pop-up sign-in, and sign-out that also stops this device's reminders (SC1)
+// Sign in and sign out (SC1)
 export async function signInWithGoogle() {
   await signInWithPopup(auth, googleProvider)
   await loadSession()
 }
 
 export async function signOutUser() {
-  if (auth.currentUser) await turnOffNotifications(auth.currentUser.uid).catch(() => {}) // must run while still signed in
+  if (auth.currentUser) await turnOffNotifications(auth.currentUser.uid).catch(() => {}) // has to run before signing out
   await signOut(auth)
   clearSession()
 }
@@ -82,7 +82,7 @@ onAuthStateChanged(auth, (user) => {
   if (!user && session.user) clearSession() // signed out in another tab
 })
 
-// Saving: the profile from the setup screen, and the reminder settings (SC7)
+// Save the profile and reminder settings (SC7)
 export async function saveProfile({ displayName, grade, school }) {
   const user = requireUser()
   const profile = {
@@ -96,7 +96,7 @@ export async function saveProfile({ displayName, grade, school }) {
   const data = { ...profile }
   const firstSave = !userDocExists
 
-  // The first save also sets the default reminder settings from the ERD
+  // first save also sets the default reminder settings
   if (firstSave) {
     data.remindersOn = true
     data.reminderDays = DEFAULT_REMINDER_DAYS
@@ -119,7 +119,7 @@ export async function saveReminderSettings({ remindersOn, reminderDays }) {
   Object.assign(session.profile, changes)
 }
 
-// Error messages: plain explanations for Firebase error codes, with the code shown for anything unexpected
+// Error messages for Firebase error codes
 const MESSAGES = {
   'auth/not-signed-in': 'You were signed out. Sign in again and retry.',
   'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.',

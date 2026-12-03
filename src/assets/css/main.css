@@ -1,7 +1,6 @@
 @import "tailwindcss";
 
-/* Colors: light mode. paper is the background, ink the text, line the borders, card the task boxes,
-   muted and faint the grey text, tint the hover and today highlight, fill the grey buttons */
+/* Colors (light mode) */
 @theme {
   --font-sans: Arial, Helvetica, sans-serif;
 
@@ -17,7 +16,7 @@
   --color-danger: #c62828;
 }
 
-/* Dark mode: swaps the same color names when <html> has the dark class (SC10) */
+/* Dark mode colors (SC10) */
 @layer base {
   :root {
     color-scheme: light;
@@ -37,7 +36,7 @@
     --color-danger: #ef6b6b;
   }
 
-  /* Page defaults: in the base layer so Tailwind classes can override them */
+  /* Page defaults */
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -53,7 +52,7 @@
   }
 }
 
-/* Scrollbar: thin and matched to the theme colors */
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }

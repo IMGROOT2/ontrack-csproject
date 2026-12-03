@@ -13,7 +13,7 @@
         Back to tasks
       </RouterLink>
 
-      <!-- Reminder settings: on or off, and how many days before each type of task (SC7) -->
+      <!-- Reminder settings (SC7) -->
       <h1 class="mt-3 text-xl font-bold">
         Reminder Settings
       </h1>
@@ -36,7 +36,7 @@
           </button>
         </div>
 
-        <!-- Days before: one row per task type -->
+        <!-- Days before, for each type -->
         <div
           v-for="type in TYPE_ORDER"
           :key="type"
@@ -89,7 +89,7 @@
         </div>
       </form>
 
-      <!-- Notifications: turns push notifications on or off for this browser (SC7) -->
+      <!-- Notifications on this device (SC7) -->
       <section class="mt-10 border-t border-card pt-6">
         <h2 class="text-lg font-bold">
           Notifications on this device
@@ -147,7 +147,7 @@ import { BUTTON, INPUT, MAIN_BUTTON } from '../styles'
 
 const TYPE_ORDER = ['Homework', 'Quiz', 'Test', 'Project']
 
-// Reminder form: starts from what's saved, filling gaps with the defaults (Homework one reminder, the others two)
+// Start from the saved settings, or the defaults
 function startingDays() {
   const saved = session.profile?.reminderDays || {}
   const days = {}
@@ -172,7 +172,7 @@ watch(form, () => {
   saved.value = false
 }, { deep: true })
 
-// Saving: every number must be 1 to 14, then each list is saved biggest first with no repeats, like [3, 1]
+// Save: check each number is 1 to 14, remove repeats, sort biggest first
 async function handleSave() {
   error.value = ''
   const values = TYPE_ORDER.flatMap((type) => form.days[type])
@@ -200,7 +200,7 @@ async function handleSave() {
   }
 }
 
-// Notifications on this device: shows the status and turns them on or off
+// Notifications on this device
 const STATUS_TEXT = {
   checking: 'Checking...',
   on: 'On for this device.',

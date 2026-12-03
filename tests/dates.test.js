@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { formatWeekRange, fromInputDate, startOfWeek, toInputDate } from '../src/logic/dates.js'
 import { TODAY, ymd } from './helpers.js'
 
-// Date tests: week ranges and date input conversion for the week view and edit form
+// Date tests
 
 test('weeks start on Monday, like the calendar mockup', () => {
   assert.equal(ymd(startOfWeek(TODAY)), '2026-11-30')

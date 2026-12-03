@@ -2,7 +2,7 @@ import { reactive } from 'vue'
 
 const KEY = 'ontrack-theme'
 
-// Dark mode: a saved choice wins, otherwise it follows the device (SC10). index.html sets the starting theme.
+// Dark mode: uses the saved choice, or the device setting if there isn't one (SC10)
 export const theme = reactive({
   dark: document.documentElement.classList.contains('dark'),
 })
@@ -25,7 +25,7 @@ export function toggleTheme() {
   try {
     localStorage.setItem(KEY, theme.dark ? 'dark' : 'light')
   } catch {
-    // private windows can block storage; the toggle still works until reload
+    // private windows can block storage
   }
 }
 

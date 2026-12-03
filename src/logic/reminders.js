@@ -6,7 +6,7 @@ export const DEFAULT_REMINDER_DAYS = { Homework: [1], Quiz: [3, 1], Test: [3, 1]
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
-// Time zones: the reminder script runs on a UTC server, so it works out dates and times in the student's zone
+// Time zone helpers: the script runs in UTC, so dates are worked out in the student's zone
 function partsIn(date, timeZone) {
   const format = new Intl.DateTimeFormat('en-US', {
     timeZone,
@@ -28,9 +28,8 @@ export function calendarDateIn(date, timeZone) {
   return { year, month, day }
 }
 
-// The moment it's a given clock time in a time zone, like 4:00 PM on Dec 3 in New York.
-// Starts by pretending the zone is UTC, then moves by however far off the zone's clock reads.
-// A second pass fixes the hour when daylight saving starts or ends in between.
+// Turns a clock time in a time zone (like 4 PM in New York) into a Date.
+// Guesses with UTC, corrects by the zone's offset, then checks again for daylight saving.
 export function zonedDate(year, month, day, hour, timeZone) {
   const wanted = Date.UTC(year, month - 1, day, hour)
   let guess = wanted
@@ -41,7 +40,7 @@ export function zonedDate(year, month, day, hour, timeZone) {
   return new Date(guess)
 }
 
-// Reminders due: which "days before" reminders for a task should go out now (SEND_REMINDERS, SC7)
+// Which reminders for a task are due right now (SEND_REMINDERS, SC7)
 export function remindersDue(task, reminderDays, timeZone, now) {
   if (task.completed || !task.dueDate) return []
   const due = calendarDateIn(task.dueDate, timeZone)
@@ -51,7 +50,7 @@ export function remindersDue(task, reminderDays, timeZone, now) {
   return days.filter((n) => {
     const sendTime = zonedDate(due.year, due.month, due.day - n, REMINDER_HOUR, timeZone)
     const late = now - sendTime
-    // Send from 4:00 PM until a day later, so missed runs never say "due in 3 days" after it's due
+    // only send within a day of 4 PM so a late run doesn't send an old reminder
     return late >= 0 && late < DAY_MS && task.createdAt < sendTime && !sent.includes(n)
   })
 }
@@ -61,7 +60,7 @@ export function reminderMessage(task, n) {
   return `${taskTitle(task)} is due ${when}`
 }
 
-// Settings check: each reminder is 1 to 14 days before
+// Settings check: 1 to 14 days before
 export function isValidDaysBefore(value) {
   return Number.isInteger(value) && value >= 1 && value <= MAX_DAYS_BEFORE
 }

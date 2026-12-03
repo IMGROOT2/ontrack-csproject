@@ -5,7 +5,7 @@ import { app, db } from './firebase'
 const BASE = import.meta.env.BASE_URL
 const tokenKey = (uid) => `ontrack-fcm-token:${uid}`
 
-// Device tokens: FCM gives each browser a token, saved as a DEVICE_TOKEN so the reminder script knows where to send (SC7)
+// Device tokens: saved so the reminder script knows where to send (SC7)
 function savedToken(uid) {
   try {
     return localStorage.getItem(tokenKey(uid))
@@ -37,7 +37,7 @@ async function currentToken() {
   return getToken(getMessaging(app), { serviceWorkerRegistration: registration })
 }
 
-// Turning notifications on and off for this device: status is 'unsupported', 'blocked', 'on' or 'off'
+// Turn notifications on or off for this device
 export async function notificationStatus(uid) {
   if (!(await isSupported())) return 'unsupported'
   if (Notification.permission === 'denied') return 'blocked'
@@ -61,7 +61,7 @@ export async function turnOffNotifications(uid) {
   return 'off'
 }
 
-// Keeping notifications working: FCM tokens can change, and reminders that arrive while OnTrack is open are shown here
+// Keep the token up to date and show reminders while the site is open
 let showingForeground = false
 
 export async function syncNotifications(uid) {

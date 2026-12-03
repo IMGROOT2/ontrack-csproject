@@ -4,9 +4,9 @@ import { addDays } from '../src/logic/dates.js'
 import { priorityColor, priorityScore, updateQueue } from '../src/logic/priority.js'
 import { TODAY, ymd } from './helpers.js'
 
-// Priority tests: scores, colors and queue order (TC09, TC10)
+// Priority tests (TC09, TC10)
 
-// Afternoon, to check the time of day doesn't change the score
+// afternoon, so time of day shouldn't matter
 const NOW = new Date(2026, 11, 2, 15, 30)
 
 function task(type, daysLeft, estimateMin, extra = {}) {

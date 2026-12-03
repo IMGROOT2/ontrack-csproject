@@ -1,5 +1,5 @@
 <template>
-  <!-- Header: app name, dark mode toggle, and Settings and Sign out when signed in (SC1, SC10) -->
+  <!-- Header (SC1, SC10) -->
   <header class="border-b border-line">
     <div class="mx-auto flex max-w-3xl items-center justify-between gap-2 px-4 py-3">
       <RouterLink
@@ -62,7 +62,7 @@ const router = useRouter()
 const signingOut = ref(false)
 const error = ref('')
 
-// Sign out: signs out, then goes back to the login screen
+// Sign out and go back to login
 async function handleSignOut() {
   signingOut.value = true
   error.value = ''

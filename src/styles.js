@@ -1,4 +1,4 @@
-// Shared styles: button, input and priority color classes from the mockups. Colors come from main.css so they follow dark mode.
+// Shared button, input and priority color classes
 const BUTTON_BASE = 'inline-flex items-center justify-center rounded-sm border border-line px-2 py-1 text-sm whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50 sm:px-3 sm:py-1.5 sm:text-base'
 
 export const BUTTON = `${BUTTON_BASE} bg-paper enabled:hover:bg-tint`

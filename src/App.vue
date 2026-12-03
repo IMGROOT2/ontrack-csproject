@@ -17,13 +17,13 @@ import { session } from './session'
 const router = useRouter()
 const route = useRoute()
 
-// Startup: shows "Loading..." until Firebase restores the sign-in and the first page is ready
+// Show "Loading..." until the router is ready
 const ready = ref(false)
 router.isReady().then(() => {
   ready.value = true
 })
 
-// Signed out in another tab: leave pages that need an account
+// Signed out in another tab
 watch(() => session.user, (user) => {
   if (!user && route.meta.requiresAuth) router.replace({ name: 'Login' })
 })

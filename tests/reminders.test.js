@@ -2,12 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { DEFAULT_REMINDER_DAYS, calendarDateIn, reminderMessage, remindersDue, zonedDate } from '../src/logic/reminders.js'
 
-// Reminder tests: 4:00 PM sends in the student's time zone, with no repeats or late sends (TC11)
+// Reminder tests (TC11)
 
 const NY = 'America/New_York'
 const HOUR = 60 * 60 * 1000
 
-// A due date the way the app saves it: midnight at the start of that day, student's time
+// due dates are saved as midnight in the student's time zone
 const dueOn = (month, day) => zonedDate(2026, month, day, 0, NY)
 
 test('4:00 PM on Dec 3 in New York is 21:00 UTC', () => {
@@ -34,7 +34,7 @@ test('TC11 default reminders: homework due Dec 4, test due Dec 10, run every hou
     { subject: 'History', type: 'Test', dueDate: dueOn(12, 10), createdAt: created, remindersSent: [] },
   ]
   const sent = []
-  // Every hour from Dec 1 to Dec 11, like the GitHub Actions schedule
+  // every hour from Dec 1 to Dec 11, like the real schedule
   for (let now = created.getTime(); now < zonedDate(2026, 12, 11, 23, NY).getTime(); now += HOUR) {
     for (const task of tasks) {
       for (const n of remindersDue(task, DEFAULT_REMINDER_DAYS, NY, new Date(now))) {

@@ -1,6 +1,6 @@
 import { addDays, daysInMonth, startOfDay, weekdayIndex } from './dates.js'
 
-// Lookup tables: hash maps from typed words to subjects, task types and weekdays
+// Lookup tables (hash maps) for subjects, task types and weekdays
 export const SUBJECTS = {
   math: 'Math',
   calc: 'Math',
@@ -34,7 +34,7 @@ export const TYPES = {
   project: 'Project',
 }
 
-// Monday = 0, like WEEKDAY() in the pseudocode. "sat" and "sun" are left out because "sat" usually means the SAT.
+// Monday = 0. No "sat" because it usually means the SAT
 export const WEEKDAYS = {
   monday: 0,
   tuesday: 1,
@@ -53,7 +53,7 @@ export const WEEKDAYS = {
   fri: 4,
 }
 
-// Word splitter: lowercase words with punctuation removed, keeping "/" for dates and "-" for ranges
+// Split into lowercase words, keeping / for dates and - for ranges
 export function splitWords(text) {
   if (typeof text !== 'string') return []
   return text
@@ -63,10 +63,10 @@ export function splitWords(text) {
     .filter((word) => word !== '')
 }
 
-// Object.hasOwn so words like "constructor" don't match built-in object properties
+// hasOwn so words like "constructor" don't match
 const isKey = (table, word) => Object.hasOwn(table, word)
 
-// Parser: reads the subject, type and due date from what the student typed (PARSE_TASK, SC3)
+// Parser (PARSE_TASK, SC3)
 export function parseTask(text, today) {
   const words = splitWords(text)
   const day = startOfDay(today)
@@ -82,10 +82,10 @@ export function parseTask(text, today) {
     if (word === 'tomorrow') dueDate = addDays(day, 1)
 
     if (isKey(WEEKDAYS, word)) {
-      // Days until that weekday comes round; today's own weekday means a week from now, not today
+      // days until that weekday, same day as today means next week
       let daysAhead = (WEEKDAYS[word] - weekdayIndex(day) + 7) % 7
       if (daysAhead === 0) daysAhead = 7
-      // "next friday" means the Friday in next week's Monday-to-Sunday
+      // "next friday" is the Friday of next week
       if (i > 0 && words[i - 1] === 'next') {
         daysAhead = 7 - weekdayIndex(day) + WEEKDAYS[word]
       }
@@ -96,13 +96,13 @@ export function parseTask(text, today) {
       const [monthText, dayText] = word.split('/')
       const month = Number(monthText)
       const date = Number(dayText)
-      // Boundary check: rejects dates that don't exist, like 13/45 or 2/30
+      // boundary check: no 13/45 or 2/30
       const valid = Number.isInteger(month) && Number.isInteger(date)
         && month >= 1 && month <= 12
         && date >= 1 && date <= daysInMonth(day.getFullYear(), month)
       if (valid) {
         dueDate = new Date(day.getFullYear(), month - 1, date)
-        // A date that has already passed this year means next year (1/8 typed in December)
+        // already passed this year means next year (1/8 typed in December)
         if (dueDate < day) {
           dueDate = new Date(day.getFullYear() + 1, month - 1, date)
         }

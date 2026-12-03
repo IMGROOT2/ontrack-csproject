@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { parseTask } from '../src/logic/parser.js'
 import { TODAY, ymd } from './helpers.js'
 
-// Parser tests: subject, type and due date from typed text (TC03 to TC07)
+// Parser tests (TC03 to TC07)
 
 function parse(text) {
   const { subject, type, dueDate } = parseTask(text, TODAY)

@@ -10,7 +10,7 @@ permissions:
   pages: write
   id-token: write
 
-# Only one deploy at a time. A newer push waits instead of cancelling the one in progress.
+# one deploy at a time
 concurrency:
   group: "pages"
   cancel-in-progress: false
@@ -29,10 +29,9 @@ jobs:
           cache: npm
       - uses: actions/configure-pages@v6
       - run: npm ci
-      # Don't deploy if any test fails
       - run: npm test
       - run: npm run build
-      # Pages serves 404.html for unknown paths, so this lets Vue Router load /login or /settings on reload
+      # so reloading /login or /settings still works
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v5
         with:
