@@ -62,3 +62,14 @@ test('words that are built-in object names are not subjects', () => {
 test('Feb 30 is not a real date', () => {
   assert.equal(parse('math hw 2/30').dueDate, null)
 })
+
+test('month names: "math homework due dec 6"', () => {
+  assert.deepEqual(parse('math homework due dec 6'), { subject: 'Math', type: 'Homework', dueDate: '2026-12-06' })
+  assert.equal(parse('english hw due December 18th').dueDate, '2026-12-18')
+  assert.equal(parse('cs project jan 8').dueDate, '2027-01-08')
+})
+
+test('a month word with no day number is not a date', () => {
+  assert.equal(parse('i may do math hw').dueDate, null)
+  assert.equal(parse('bio test dec 40').dueDate, null)
+})

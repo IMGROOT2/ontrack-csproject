@@ -53,6 +53,34 @@ export const WEEKDAYS = {
   fri: 4,
 }
 
+// January = 1, only counts when a day number comes after it ("dec 6")
+export const MONTHS = {
+  january: 1,
+  february: 2,
+  march: 3,
+  april: 4,
+  may: 5,
+  june: 6,
+  july: 7,
+  august: 8,
+  september: 9,
+  october: 10,
+  november: 11,
+  december: 12,
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  sept: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12,
+}
+
 // Split into lowercase words, keeping / for dates and - for ranges
 export function splitWords(text) {
   if (typeof text !== 'string') return []
@@ -65,6 +93,18 @@ export function splitWords(text) {
 
 // hasOwn so words like "constructor" don't match
 const isKey = (table, word) => Object.hasOwn(table, word)
+
+// Month and day as a date, or null if it isn't a real date
+function monthDay(month, date, today) {
+  // boundary check: no 13/45 or 2/30
+  const valid = Number.isInteger(month) && Number.isInteger(date)
+    && month >= 1 && month <= 12
+    && date >= 1 && date <= daysInMonth(today.getFullYear(), month)
+  if (!valid) return null
+  const due = new Date(today.getFullYear(), month - 1, date)
+  // already passed this year means next year (1/8 typed in December)
+  return due < today ? new Date(today.getFullYear() + 1, month - 1, date) : due
+}
 
 // Parser (PARSE_TASK, SC3)
 export function parseTask(text, today) {
@@ -94,19 +134,13 @@ export function parseTask(text, today) {
 
     if (word.includes('/')) {
       const [monthText, dayText] = word.split('/')
-      const month = Number(monthText)
-      const date = Number(dayText)
-      // boundary check: no 13/45 or 2/30
-      const valid = Number.isInteger(month) && Number.isInteger(date)
-        && month >= 1 && month <= 12
-        && date >= 1 && date <= daysInMonth(day.getFullYear(), month)
-      if (valid) {
-        dueDate = new Date(day.getFullYear(), month - 1, date)
-        // already passed this year means next year (1/8 typed in December)
-        if (dueDate < day) {
-          dueDate = new Date(day.getFullYear() + 1, month - 1, date)
-        }
-      }
+      dueDate = monthDay(Number(monthText), Number(dayText), day) ?? dueDate
+    }
+
+    // "dec 6" or "december 6th"
+    if (isKey(MONTHS, word) && i + 1 < words.length) {
+      const dayText = words[i + 1].replace(/(st|nd|rd|th)$/, '')
+      dueDate = monthDay(MONTHS[word], Number(dayText), day) ?? dueDate
     }
   }
 

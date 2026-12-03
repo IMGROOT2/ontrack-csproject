@@ -109,12 +109,16 @@
         >
           <span class="sr-only">{{ PRIORITY_LABELS[task.color] }}:</span>
         </span>
-        <div
-          class="min-w-0"
-          :title="task.text"
-        >
+        <div class="min-w-0">
           <p class="font-bold break-words sm:font-normal">
             {{ title }}<span class="hidden sm:inline"> - {{ due }}</span>
+          </p>
+          <!-- What was typed, Other tasks already use it as the title -->
+          <p
+            v-if="task.subject !== 'Other'"
+            class="text-sm text-muted break-words"
+          >
+            {{ task.text }}
           </p>
           <p class="text-sm text-muted sm:hidden">
             {{ due }}
@@ -152,6 +156,10 @@
         class="flex items-center gap-1.5"
       >
         <!-- Estimate, Done, Edit, Delete (SC4, SC9) -->
+        <span
+          v-if="estimated && !editingEstimate"
+          class="text-sm text-muted"
+        >Estimated</span>
         <form
           v-if="editingEstimate"
           class="flex-1 sm:mr-2 sm:flex-none"
@@ -227,7 +235,7 @@
 <script setup>
 import { computed, nextTick, reactive, ref } from 'vue'
 import { formatDue, fromInputDate, toInputDate } from '../logic/dates.js'
-import { ESTIMATE_ERROR, isValidEstimate } from '../logic/estimator.js'
+import { ESTIMATE_ERROR, estimateTime, isValidEstimate } from '../logic/estimator.js'
 import { taskTitle } from '../logic/format.js'
 import { SUBJECTS, TYPES } from '../logic/parser.js'
 import { describeError, session } from '../session'
@@ -249,6 +257,8 @@ const error = ref('')
 const title = computed(() => taskTitle(props.task))
 const due = computed(() => (props.task.dueDate ? formatDue(props.task.dueDate, new Date()) : 'No due date'))
 const subjectOptions = computed(() => [...new Set([...SUBJECT_LIST, 'Other', props.task.subject])])
+// still the estimator's time, not one the student changed
+const estimated = computed(() => props.task.estimateMin === estimateTime(props.task.text, props.task.type))
 
 // Runs a change and shows any error under the task
 async function save(change) {
