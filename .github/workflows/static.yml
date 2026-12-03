@@ -36,5 +36,7 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
+      # deploy-pages sometimes can't find the upload right away
+      - run: sleep 30
       - id: deployment
         uses: actions/deploy-pages@v5
