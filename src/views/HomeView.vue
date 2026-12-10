@@ -196,8 +196,16 @@ const now = ref(new Date())
 const queue = computed(() => updateQueue(tasks.value, now.value))
 
 let stopWatching = null
+let clock = null
+
+// scores change as due dates get closer, so check the time every minute (SC6)
+function tick() {
+  if (!document.hidden) now.value = new Date()
+}
 
 onMounted(() => {
+  clock = setInterval(tick, 60 * 1000)
+  document.addEventListener('visibilitychange', tick)
   const uid = session.user?.uid
   if (!uid) return
   stopWatching = watchTasks(
@@ -217,7 +225,11 @@ onMounted(() => {
   syncNotifications(uid).catch(() => {})
 })
 
-onUnmounted(() => stopWatching?.())
+onUnmounted(() => {
+  stopWatching?.()
+  clearInterval(clock)
+  document.removeEventListener('visibilitychange', tick)
+})
 
 // Filter view (SC8)
 const filterSubject = ref('All')
