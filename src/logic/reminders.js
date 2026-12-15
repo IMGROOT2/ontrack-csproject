@@ -56,8 +56,20 @@ export function remindersDue(task, reminderDays, timeZone, now) {
   })
 }
 
-export function reminderMessage(task, n) {
-  const when = n === 1 ? 'tomorrow' : `in ${n} days`
+// Days left until the due date in the student's time zone (0 = due today)
+export function daysUntilDue(task, timeZone, now) {
+  const due = calendarDateIn(task.dueDate, timeZone)
+  const today = calendarDateIn(now, timeZone)
+  const dueDay = Date.UTC(due.year, due.month - 1, due.day)
+  const todayDay = Date.UTC(today.year, today.month - 1, today.day)
+  return Math.round((dueDay - todayDay) / DAY_MS)
+}
+
+// Uses the days actually left, since a task added late can get its reminder on the due day
+export function reminderMessage(task, days) {
+  let when = `in ${days} days`
+  if (days === 1) when = 'tomorrow'
+  if (days === 0) when = 'today'
   return `${taskTitle(task)} is due ${when}`
 }
 

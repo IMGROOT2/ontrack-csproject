@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { DEFAULT_REMINDER_DAYS, calendarDateIn, reminderMessage, remindersDue, zonedDate } from '../src/logic/reminders.js'
+import { DEFAULT_REMINDER_DAYS, calendarDateIn, daysUntilDue, reminderMessage, remindersDue, zonedDate } from '../src/logic/reminders.js'
 
 // Reminder tests (TC11)
 
@@ -74,4 +74,13 @@ test('reminder messages read naturally', () => {
   const task = { subject: 'Other', type: 'Homework', text: 'read chapter 5' }
   assert.equal(reminderMessage(task, 1), 'Read chapter 5 is due tomorrow')
   assert.equal(reminderMessage({ subject: 'Math', type: 'Test' }, 3), 'Math Test is due in 3 days')
+})
+
+test('a task due today says "due today" when its reminder goes out', () => {
+  const task = { subject: 'Math', type: 'Homework', dueDate: dueOn(12, 4), createdAt: zonedDate(2026, 12, 4, 10, NY), remindersSent: [] }
+  const now = zonedDate(2026, 12, 4, 11, NY)
+  assert.deepEqual(remindersDue(task, DEFAULT_REMINDER_DAYS, NY, now), [1])
+  assert.equal(reminderMessage(task, daysUntilDue(task, NY, now)), 'Math Homework is due today')
+  // 11 PM on Dec 3 in New York is already Dec 4 in UTC, but it's still 1 day
+  assert.equal(daysUntilDue(task, NY, zonedDate(2026, 12, 3, 23, NY)), 1)
 })

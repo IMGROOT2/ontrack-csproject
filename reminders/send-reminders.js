@@ -2,7 +2,7 @@
 import { cert, initializeApp } from 'firebase-admin/app'
 import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { getMessaging } from 'firebase-admin/messaging'
-import { DEFAULT_REMINDER_DAYS, reminderMessage, remindersDue } from '../src/logic/reminders.js'
+import { DEFAULT_REMINDER_DAYS, daysUntilDue, reminderMessage, remindersDue } from '../src/logic/reminders.js'
 
 const APP_URL = process.env.APP_URL || 'https://ruhangupta.com/ontrack-csproject/'
 const FALLBACK_TIME_ZONE = 'America/New_York'
@@ -50,7 +50,7 @@ async function sendForUser(user) {
       if (tokens.length === 0) break
       const result = await messaging.sendEachForMulticast({
         tokens,
-        notification: { title: 'OnTrack', body: reminderMessage(task, n) },
+        notification: { title: 'OnTrack', body: reminderMessage(task, daysUntilDue(task, timeZone, now)) },
         webpush: { fcmOptions: { link: APP_URL } },
       })
 
