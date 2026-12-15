@@ -51,9 +51,9 @@ test('TC11 default reminders: homework due Dec 4, test due Dec 10, run every hou
   ])
 })
 
-test('no reminder for a time that passed before the task was added', () => {
-  const task = { subject: 'Math', type: 'Homework', dueDate: dueOn(12, 4), createdAt: zonedDate(2026, 12, 3, 18, NY), remindersSent: [] }
-  assert.deepEqual(remindersDue(task, DEFAULT_REMINDER_DAYS, NY, zonedDate(2026, 12, 3, 19, NY)), [])
+test('a task added after 4 PM for tomorrow still gets its 1-day reminder at the next run', () => {
+  const task = { subject: 'Math', type: 'Homework', dueDate: dueOn(12, 4), createdAt: zonedDate(2026, 12, 3, 19, NY), remindersSent: [] }
+  assert.deepEqual(remindersDue(task, DEFAULT_REMINDER_DAYS, NY, zonedDate(2026, 12, 3, 20, NY)), [1])
 })
 
 test('a reminder more than a day late is skipped', () => {

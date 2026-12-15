@@ -5,8 +5,6 @@ import { auth, db, googleProvider } from './firebase'
 import { DEFAULT_REMINDER_DAYS } from './logic/reminders.js'
 import { turnOffNotifications } from './notifications'
 
-export const GRADES = [9, 10, 11, 12]
-
 // Signed-in user and their profile (SC1)
 export const session = reactive({
   user: null,
@@ -22,7 +20,7 @@ function currentTimeZone() {
 }
 
 function isComplete(data) {
-  return Boolean(data && data.displayName && data.grade && data.school)
+  return Boolean(data && data.displayName)
 }
 
 function clearSession() {
@@ -83,14 +81,12 @@ onAuthStateChanged(auth, (user) => {
 })
 
 // Save the profile and reminder settings (SC7)
-export async function saveProfile({ displayName, grade, school }) {
+export async function saveProfile({ displayName }) {
   const user = requireUser()
   const profile = {
     uid: user.uid,
     email: user.email,
     displayName,
-    grade,
-    school,
     timeZone: currentTimeZone(),
   }
   const data = { ...profile }

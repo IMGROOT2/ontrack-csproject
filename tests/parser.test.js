@@ -73,3 +73,12 @@ test('a month word with no day number is not a date', () => {
   assert.equal(parse('i may do math hw').dueDate, null)
   assert.equal(parse('bio test dec 40').dueDate, null)
 })
+
+test('due today and tonight: "math hw due today"', () => {
+  assert.deepEqual(parse('math hw due today'), { subject: 'Math', type: 'Homework', dueDate: '2026-12-02' })
+  assert.deepEqual(parse('bio quiz tonight'), { subject: 'Biology', type: 'Quiz', dueDate: '2026-12-02' })
+})
+
+test('a date that just passed stays overdue: "math hw due 12/1"', () => {
+  assert.deepEqual(parse('math hw due 12/1'), { subject: 'Math', type: 'Homework', dueDate: '2026-12-01' })
+})

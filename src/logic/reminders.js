@@ -51,7 +51,8 @@ export function remindersDue(task, reminderDays, timeZone, now) {
     const sendTime = zonedDate(due.year, due.month, due.day - n, REMINDER_HOUR, timeZone)
     const late = now - sendTime
     // only send within a day of 4 PM so a late run doesn't send an old reminder
-    return late >= 0 && late < DAY_MS && task.createdAt < sendTime && !sent.includes(n)
+    // a task added after 4 PM still gets that day's reminder at the next hourly run
+    return late >= 0 && late < DAY_MS && !sent.includes(n)
   })
 }
 

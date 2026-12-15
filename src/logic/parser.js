@@ -1,4 +1,7 @@
-import { addDays, daysInMonth, startOfDay, weekdayIndex } from './dates.js'
+import { addDays, daysBetween, daysInMonth, startOfDay, weekdayIndex } from './dates.js'
+
+// a date that passed within this many days stays this year (overdue)
+const OVERDUE_DAYS = 30
 
 // Lookup tables (hash maps) for subjects, task types and weekdays
 export const SUBJECTS = {
@@ -102,8 +105,10 @@ function monthDay(month, date, today) {
     && date >= 1 && date <= daysInMonth(today.getFullYear(), month)
   if (!valid) return null
   const due = new Date(today.getFullYear(), month - 1, date)
-  // already passed this year means next year (1/8 typed in December)
-  return due < today ? new Date(today.getFullYear() + 1, month - 1, date) : due
+  // passed in the last 30 days: keep this year, so "dec 2" typed on Dec 3 is overdue
+  // passed longer ago: next year (1/8 typed in December)
+  const longAgo = due < today && daysBetween(due, today) > OVERDUE_DAYS
+  return longAgo ? new Date(today.getFullYear() + 1, month - 1, date) : due
 }
 
 // Parser (PARSE_TASK, SC3)
@@ -120,6 +125,7 @@ export function parseTask(text, today) {
     if (isKey(SUBJECTS, word)) subject = SUBJECTS[word]
     if (isKey(TYPES, word)) type = TYPES[word]
     if (word === 'tomorrow') dueDate = addDays(day, 1)
+    if (word === 'today' || word === 'tonight') dueDate = day
 
     if (isKey(WEEKDAYS, word)) {
       // days until that weekday, same day as today means next week
